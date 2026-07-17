@@ -1,0 +1,14 @@
+{
+  "sources": [
+    {
+      "type": "directory",
+      "source": "overlay",
+      "prefix": "overlay/"
+    },
+    {
+      "type": "directory",
+      "source": "shelf",
+      "prefix": "shelf/"
+    }
+  ]
+}

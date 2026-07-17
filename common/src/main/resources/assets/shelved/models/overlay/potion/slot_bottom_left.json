@@ -1,0 +1,6 @@
+{
+  "parent": "shelved:template/tintable_chiseled_bookshelf_slot_bottom_left",
+  "textures": {
+    "texture": "shelved:overlay/potion"
+  }
+}

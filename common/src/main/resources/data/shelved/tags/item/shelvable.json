@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:book",
+    "minecraft:writable_book",
+    "minecraft:enchanted_book",
+
+    "minecraft:creeper_head",
+    "minecraft:skeleton_skull",
+    "minecraft:wither_skeleton_skull",
+    "minecraft:zombie_head",
+
+    "minecraft:glass_bottle",
+    "minecraft:potion",
+    "minecraft:splash_potion",
+    "minecraft:lingering_potion",
+    "minecraft:experience_bottle",
+
+    "minecraft:ender_pearl",
+    "minecraft:ender_eye",
+
+    "#minecraft:candles"
+  ]
+}

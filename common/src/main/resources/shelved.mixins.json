@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "foo.pyxilss.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+  ],
+  "mixins": [
+    "ChiseledBookShelfBlockEntityMixin",
+    "ChiseledBookShelfBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
