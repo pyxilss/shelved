@@ -1,8 +1,8 @@
 package foo.pyxilss.fabric.client;
 
-import foo.pyxilss.Shelved;
 import foo.pyxilss.customChiseledBookShelf.ChiseledBookShelfBlockEntityRenderer;
-import foo.pyxilss.customChiseledBookShelf.StandaloneModels;
+import foo.pyxilss.customChiseledBookShelf.StandaloneModelHelper;
+import foo.pyxilss.util.ResourceKeyProvider;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.minecraft.client.Minecraft;
@@ -17,10 +17,10 @@ public final class ShelvedFabricClient implements ClientModInitializer {
         BlockEntityRenderers.register(BlockEntityType.CHISELED_BOOKSHELF, ChiseledBookShelfBlockEntityRenderer::new);
 
         ModelLoadingPlugin.register(context -> {
-            context.addModels(ChiseledBookShelfBlockEntityRenderer.getModelKeys());
+            context.addModels(ResourceKeyProvider.getModelLocations());
         });
 
-        StandaloneModels.init((ResourceLocation location) -> {
+        StandaloneModelHelper.init((ResourceLocation location) -> {
             return Minecraft.getInstance().getModelManager().getModel(location);
         });
     }

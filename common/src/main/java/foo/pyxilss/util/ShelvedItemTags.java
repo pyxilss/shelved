@@ -1,5 +1,6 @@
-package foo.pyxilss;
+package foo.pyxilss.util;
 
+import foo.pyxilss.Shelved;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -25,6 +26,8 @@ public class ShelvedItemTags {
 
     public static final TagKey<Item> SHELF_ENDER_PEARL = bind("shelf/ender_pearl");
     public static final TagKey<Item> SHELF_EYE_OF_ENDER = bind("shelf/eye_of_ender");
+
+    public static final TagKey<Item> POTIONS = bind("potions");
 
     private static TagKey<Item> bind(String path) {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Shelved.MOD_ID, path));

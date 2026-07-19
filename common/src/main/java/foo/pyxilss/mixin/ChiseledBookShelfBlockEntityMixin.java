@@ -1,6 +1,6 @@
 package foo.pyxilss.mixin;
 
-import foo.pyxilss.ShelvedItemTags;
+import foo.pyxilss.util.ShelvedItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -18,7 +18,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(ChiseledBookShelfBlockEntity.class)
@@ -38,8 +37,9 @@ public abstract class ChiseledBookShelfBlockEntityMixin extends BlockEntity impl
         return ShelvedItemTags.SHELVABLE;
     }
 
-    //since the inventory is needing to be synced, im overriding the packet behavior (which can apparently be done with mixins)
-    //bless kaupenjoe for coming in clutch with showing how to do this
+    /** since the inventory is needing to be synced, im overriding the packet behavior (which can apparently be done with mixins)
+     * bless kaupenjoe for coming in clutch with showing how to do this
+     */
     @Nullable
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {

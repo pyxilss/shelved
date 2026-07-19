@@ -1,0 +1,42 @@
+package foo.pyxilss.util;
+
+import foo.pyxilss.ShelfItem;
+import foo.pyxilss.Shelved;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.ArrayList;
+import java.util.Collection;
+
+public class ResourceKeyProvider {
+    public static ResourceLocation getModelLocation(String folderName) {
+        return ResourceLocation.fromNamespaceAndPath(Shelved.MOD_ID, "shelf/" + folderName + "/");
+    }
+
+    public static ResourceLocation getOverlayLocation(String folderName) {
+        return ResourceLocation.fromNamespaceAndPath(Shelved.MOD_ID, "overlay/" + folderName + "/");
+    }
+
+    /**
+     *
+     * @return Returns all keys of model files in the folders that are registered in the Shelved class
+     */
+    public static Collection<ResourceLocation> getModelLocations() {
+        ArrayList<ResourceLocation> keys = new ArrayList<>();
+        for (ShelfItem item : Shelved.getShelfItems()) {
+            for (int i = 0; i < 6; i++) {
+                ResourceLocation modelLoc = item.getModelLocation(i);
+                if (!keys.contains(modelLoc)) {
+                    keys.add(modelLoc);
+                }
+
+                if (item.hasOverlay()) {
+                    ResourceLocation overlayLoc = item.getOverlayLocation(i);
+                    if (!keys.contains(overlayLoc)) {
+                        keys.add(overlayLoc);
+                    }
+                }
+            }
+        }
+        return keys;
+    }
+}

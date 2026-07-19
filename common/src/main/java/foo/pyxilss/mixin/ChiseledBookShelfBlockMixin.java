@@ -1,7 +1,7 @@
 package foo.pyxilss.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import foo.pyxilss.ShelvedItemTags;
+import foo.pyxilss.util.ShelvedItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -16,7 +16,8 @@ public abstract class ChiseledBookShelfBlockMixin extends BaseEntityBlock {
         super(properties);
     }
 
-    //swapping the item tag check
+    /** Replaces the tag that is checked from minecraft:bookshelf_books to shelved:shelvable
+     */
     @ModifyArg(method = "useItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z"), index = 0)
     private TagKey<Item> useItemOnTagCheck(TagKey<Item> arg, @Local(argsOnly = true) ItemStack itemStack) {
         return ShelvedItemTags.SHELVABLE;

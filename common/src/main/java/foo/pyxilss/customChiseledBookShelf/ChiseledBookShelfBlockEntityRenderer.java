@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -24,8 +25,6 @@ import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Optional;
 
 
@@ -34,8 +33,6 @@ public class ChiseledBookShelfBlockEntityRenderer implements BlockEntityRenderer
     public ChiseledBookShelfBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
 
     }
-
-    private static final String[] slotNames = {"top_left", "top_mid", "top_right", "bottom_left", "bottom_mid", "bottom_right"};
 
     private static final Logger LOGGER = Shelved.LOGGER;
 
@@ -52,14 +49,16 @@ public class ChiseledBookShelfBlockEntityRenderer implements BlockEntityRenderer
 
         for (int i = 0; i < 6; i++) { //for each slot
             ItemStack item = blockEntity.getItem(i);
-            Optional<ShelfItem> optionalShelfItem = Shelved.getShelfTexture(item);
+            Optional<ShelfItem> optionalShelfItem = Shelved.getShelfItem(item);
+            ShelfItem shelfItem = optionalShelfItem.orElse(Shelved.unknownShelfItem);
             if (optionalShelfItem.isEmpty()) {
+                LOGGER.warn("Item type: \"{}\" doesn't have any valid shelf tags.", BuiltInRegistries.ITEM.getKey(item.getItem()));
                 continue;
             }
 
-            ShelfItem shelfItem = optionalShelfItem.get();
-            ResourceLocation modelLocation = getModelLocation(shelfItem.getTextureName(), i);
-            BakedModel model = StandaloneModels.get().getBakedModel(modelLocation);
+
+            ResourceLocation modelLocation = shelfItem.getModelLocation(i);
+            BakedModel model = StandaloneModelHelper.get(modelLocation);
 
             //rendering the base model
             modelRenderer.renderModel(
@@ -74,11 +73,10 @@ public class ChiseledBookShelfBlockEntityRenderer implements BlockEntityRenderer
 
             if (shelfItem.hasOverlay()) {
                 Vector3f tint = TintProvider.getTint(item);
-                ResourceLocation overlayLocation = getOverlayModelLocation(shelfItem.getOverlayName(), i);
-                BakedModel overlayModel = StandaloneModels.get().getBakedModel(overlayLocation);
+                ResourceLocation overlayLocation = shelfItem.getOverlayLocation(i);
+                BakedModel overlayModel = StandaloneModelHelper.get(overlayLocation);
 
                 //moving the overlay slightly forward so glint wont cover the whole model
-                //also since this i made the render type for the base model always solid
                 poseStack.translate(0, 0, -0.0005f);
 
                 modelRenderer.renderModel(
@@ -108,31 +106,6 @@ public class ChiseledBookShelfBlockEntityRenderer implements BlockEntityRenderer
         }
 
         poseStack.popPose();
-    }
-
-    private static ResourceLocation getModelLocation(String item, int slotNum) {
-        return ResourceLocation.fromNamespaceAndPath(Shelved.MOD_ID, "shelf/" + item + "/slot_" + slotNames[slotNum]);
-    }
-
-    private static ResourceLocation getOverlayModelLocation(String item, int slotNum) {
-        return ResourceLocation.fromNamespaceAndPath(Shelved.MOD_ID, "overlay/" + item + "/slot_" + slotNames[slotNum]);
-    }
-
-    public static Collection<ResourceLocation> getModelKeys() {
-        ArrayList<ResourceLocation> keys = new ArrayList<>();
-        for (ShelfItem item : Shelved.getShelfItems()) {
-            for (int i = 0; i < 6; i++) {
-                keys.add(getModelLocation(item.getTextureName(), i));
-
-                if (item.hasOverlay()) {
-                    ResourceLocation loc = getOverlayModelLocation(item.getOverlayName(), i);
-                    if (!keys.contains(loc)) {
-                        keys.add(loc);
-                    }
-                }
-            }
-        }
-        return keys;
     }
 
     private int getLight(Level level, BlockPos pos) {

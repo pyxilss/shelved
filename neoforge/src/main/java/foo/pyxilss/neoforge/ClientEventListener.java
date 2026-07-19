@@ -2,7 +2,8 @@ package foo.pyxilss.neoforge;
 
 import foo.pyxilss.Shelved;
 import foo.pyxilss.customChiseledBookShelf.ChiseledBookShelfBlockEntityRenderer;
-import foo.pyxilss.customChiseledBookShelf.StandaloneModels;
+import foo.pyxilss.customChiseledBookShelf.StandaloneModelHelper;
+import foo.pyxilss.util.ResourceKeyProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -23,11 +24,11 @@ public class ClientEventListener {
     public static void registerAdditional(ModelEvent.RegisterAdditional event) {
         Shelved.LOGGER.info("Registering Models!");
 
-        for (ResourceLocation location : ChiseledBookShelfBlockEntityRenderer.getModelKeys()) {
+        for (ResourceLocation location : ResourceKeyProvider.getModelLocations()) {
             event.register(ModelResourceLocation.standalone(location));
         }
 
-        StandaloneModels.init((ResourceLocation location) -> {
+        StandaloneModelHelper.init((ResourceLocation location) -> {
             return Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(location));
         });
     }
