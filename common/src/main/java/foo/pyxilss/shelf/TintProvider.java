@@ -1,10 +1,6 @@
-package foo.pyxilss.customChiseledBookShelf;
+package foo.pyxilss.shelf;
 
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionContents;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -13,6 +9,7 @@ import java.util.function.Predicate;
 
 public class TintProvider {
     private static final Collection<Tint> tints = new ArrayList<>();
+    private static final Collection<LayeredTint> layeredTints = new ArrayList<>();
 
     /**
      * Gets the tint of the overlay of a ShelfItem based on its ItemStack
@@ -20,10 +17,19 @@ public class TintProvider {
      * @return The overlay tint of that bookshelf slot
      */
     public static Vector3f getTint(ItemStack item) {
-
         for (Tint tint : tints) {
             if (tint.condition.test(item)) {
                 return tint.giver.get(item);
+            }
+        }
+
+        return new Vector3f(1f);
+    }
+
+    public static Vector3f getLayeredTint(ItemStack item, int tintIndex) {
+        for (LayeredTint tint : layeredTints) {
+            if (tint.condition.test(item)) {
+                return tint.giver.get(item, tintIndex);
             }
         }
 
@@ -40,9 +46,19 @@ public class TintProvider {
         tints.add(new Tint(condition, giver));
     }
 
+    public static void registerLayeredTint(Predicate<ItemStack> condition, LayeredTintGiver giver) {
+        layeredTints.add(new LayeredTint(condition, giver));
+    }
+
     public interface TintGiver {
         Vector3f get(ItemStack item);
     }
 
+    public interface LayeredTintGiver {
+        Vector3f get(ItemStack item, int layerIndex);
+    }
+
     private record Tint(Predicate<ItemStack> condition, TintGiver giver) {}
+    private record LayeredTint(Predicate<ItemStack> condition, LayeredTintGiver giver) {}
+
 }

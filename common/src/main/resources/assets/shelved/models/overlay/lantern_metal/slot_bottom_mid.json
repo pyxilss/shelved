@@ -1,0 +1,6 @@
+{
+  "parent": "shelved:template/tintable_chiseled_bookshelf_slot_bottom_mid",
+  "textures": {
+    "texture": "shelved:overlay/lantern_metal"
+  }
+}

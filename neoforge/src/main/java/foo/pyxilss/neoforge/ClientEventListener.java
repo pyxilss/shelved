@@ -1,8 +1,8 @@
 package foo.pyxilss.neoforge;
 
 import foo.pyxilss.Shelved;
-import foo.pyxilss.customChiseledBookShelf.ChiseledBookShelfBlockEntityRenderer;
-import foo.pyxilss.customChiseledBookShelf.StandaloneModelHelper;
+import foo.pyxilss.shelf.ChiseledBookShelfBlockEntityRenderer;
+import foo.pyxilss.model.StandaloneModelHelper;
 import foo.pyxilss.util.ResourceKeyProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;

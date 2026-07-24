@@ -1,7 +1,10 @@
 package foo.pyxilss;
 
 
-import foo.pyxilss.customChiseledBookShelf.TintProvider;
+import foo.pyxilss.shelf.EmissiveProvider;
+import foo.pyxilss.shelf.ShelfItem;
+import foo.pyxilss.shelf.TintProvider;
+import foo.pyxilss.shelf.impl.*;
 import foo.pyxilss.util.ResourceKeyProvider;
 import foo.pyxilss.util.ShelvedItemTags;
 import net.minecraft.core.component.DataComponents;
@@ -11,7 +14,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.block.CopperBulbBlock;
+import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,34 +30,41 @@ public final class Shelved {
 
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    private static final ArrayList<ShelfItem> shelfItems = new ArrayList<>();
+    public static IntegerProperty LIGHT_LEVEL = IntegerProperty.create("light", 0, 15);
 
-    public static final ShelfItem emptyShelfItem = new ShelfItem(ResourceKeyProvider.getModelLocation("empty"));
-    public static final ShelfItem unknownShelfItem = new ShelfItem(ResourceKeyProvider.getModelLocation("unknown"));
+    private static final ArrayList<TagShelfItem> shelfItems = new ArrayList<>();
+
+    public static final IsolatedShelfItem emptyShelfItem = new IsolatedShelfItem(ResourceKeyProvider.getModelLocation("empty"));
+    public static final IsolatedShelfItem unknownShelfItem = new IsolatedShelfItem(ResourceKeyProvider.getModelLocation("unknown"));
 
     public static void init() {
-        registerShelfItem(emptyShelfItem);
-        registerShelfItem(unknownShelfItem);
+        //registerShelfItem(emptyShelfItem);
+        //registerShelfItem(unknownShelfItem);
         //books
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("book"), ShelvedItemTags.SHELF_BOOK));
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("book_and_quill"), ShelvedItemTags.SHELF_BOOK_AND_QUILL));
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("empty"), ShelvedItemTags.SHELF_ENCHANTED_BOOK, ResourceKeyProvider.getOverlayLocation("enchanted_book"), true));
+        registerShelfItem(new TagShelfItem(ResourceKeyProvider.getModelLocation("book"), ShelvedItemTags.SHELF_BOOK));
+        registerShelfItem(new TagShelfItem(ResourceKeyProvider.getModelLocation("book_and_quill"), ShelvedItemTags.SHELF_BOOK_AND_QUILL));
+        registerShelfItem(new OverlayShelfItem(ResourceKeyProvider.getModelLocation("empty"), ShelvedItemTags.SHELF_ENCHANTED_BOOK, ResourceKeyProvider.getOverlayLocation("enchanted_book"), true));
         //mob heads
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("creeper_head"), ShelvedItemTags.SHELF_CREEPER_HEAD));
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("skeleton_skull"), ShelvedItemTags.SHELF_SKELETON_SKULL));
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("wither_skull"), ShelvedItemTags.SHELF_WITHER_SKULL));
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("zombie_head"), ShelvedItemTags.SHELF_ZOMBIE_HEAD));
+        registerShelfItem(new TagShelfItem(ResourceKeyProvider.getModelLocation("creeper_head"), ShelvedItemTags.SHELF_CREEPER_HEAD));
+        registerShelfItem(new TagShelfItem(ResourceKeyProvider.getModelLocation("skeleton_skull"), ShelvedItemTags.SHELF_SKELETON_SKULL));
+        registerShelfItem(new TagShelfItem(ResourceKeyProvider.getModelLocation("wither_skull"), ShelvedItemTags.SHELF_WITHER_SKULL));
+        registerShelfItem(new TagShelfItem(ResourceKeyProvider.getModelLocation("zombie_head"), ShelvedItemTags.SHELF_ZOMBIE_HEAD));
         //bottle & potion
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("bottle"), ShelvedItemTags.SHELF_BOTTLE));
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("potion"), ShelvedItemTags.SHELF_POTION, ResourceKeyProvider.getOverlayLocation("potion")));
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("splash_potion"), ShelvedItemTags.SHELF_SPLASH_POTION, ResourceKeyProvider.getOverlayLocation("potion")));
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("lingering_potion"), ShelvedItemTags.SHELF_LINGERING_POTION, ResourceKeyProvider.getOverlayLocation("potion")));
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("empty"), ShelvedItemTags.SHELF_XP_BOTTLE, ResourceKeyProvider.getOverlayLocation("xp_bottle"), true));
-        //pearls
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("ender_pearl"), ShelvedItemTags.SHELF_ENDER_PEARL));
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("eye_of_ender"), ShelvedItemTags.SHELF_EYE_OF_ENDER));
-        //candle
-        registerShelfItem(new ShelfItem(ResourceKeyProvider.getModelLocation("candle"), ItemTags.CANDLES, ResourceKeyProvider.getOverlayLocation("candle")));
+        registerShelfItem(new TagShelfItem(ResourceKeyProvider.getModelLocation("bottle"), ShelvedItemTags.SHELF_BOTTLE));
+        registerShelfItem(new OverlayShelfItem(ResourceKeyProvider.getModelLocation("potion"), ShelvedItemTags.SHELF_POTION, ResourceKeyProvider.getOverlayLocation("potion")));
+        registerShelfItem(new OverlayShelfItem(ResourceKeyProvider.getModelLocation("splash_potion"), ShelvedItemTags.SHELF_SPLASH_POTION, ResourceKeyProvider.getOverlayLocation("potion")));
+        registerShelfItem(new OverlayShelfItem(ResourceKeyProvider.getModelLocation("lingering_potion"), ShelvedItemTags.SHELF_LINGERING_POTION, ResourceKeyProvider.getOverlayLocation("potion")));
+        registerShelfItem(new OverlayShelfItem(ResourceKeyProvider.getModelLocation("empty"), ShelvedItemTags.SHELF_XP_BOTTLE, ResourceKeyProvider.getOverlayLocation("xp_bottle"), true));
+
+        //misc
+        registerShelfItem(new TagShelfItem(ResourceKeyProvider.getModelLocation("ender_pearl"), ShelvedItemTags.SHELF_ENDER_PEARL));
+        registerShelfItem(new TagShelfItem(ResourceKeyProvider.getModelLocation("eye_of_ender"), ShelvedItemTags.SHELF_EYE_OF_ENDER));
+        registerShelfItem(new OverlayShelfItem(ResourceKeyProvider.getModelLocation("candle"), ItemTags.CANDLES, ResourceKeyProvider.getOverlayLocation("candle")));
+
+        registerShelfItem(new LayeredShelfItem(ResourceKeyProvider.getModelLocation("empty"), ShelvedItemTags.LANTERNS,
+                new ShelfItemLayer(ResourceKeyProvider.getOverlayLocation("lantern_metal")),
+                new ShelfItemLayer(ResourceKeyProvider.getOverlayLocation("lantern_light"))
+        ));
 
         //tints
         TintProvider.registerTint(
@@ -91,24 +105,49 @@ public final class Shelved {
                     }
                 }
         );
+
+        //lantern
+        TintProvider.registerLayeredTint(
+                (ItemStack item) -> item.is(ShelvedItemTags.LANTERNS),
+
+                (ItemStack item, int slotIndex) -> {
+                    if (slotIndex == 0) {
+                        return new Vector3f(0.21f, 0.24f, 0.36f);
+                    }
+
+                    if (item.is(Items.SOUL_LANTERN)) {
+                        return new Vector3f(0.57f, 0.92f, 1f);
+                    }
+
+                    return new Vector3f(1f, 0.80f, 0.44f);
+                }
+        );
+
+        //emissive
+        //lantern
+        EmissiveProvider.registerEmitter(
+                (ItemStack item) -> {
+                    if (item.is(Items.LANTERN)) {return Optional.of(3);}
+                    if (item.is(Items.SOUL_LANTERN)) {return Optional.of(2);}
+                    return Optional.empty();
+                }
+        );
     }
 
-    public static void registerShelfItem(ShelfItem item) {
+    public static void registerShelfItem(TagShelfItem item) {
         shelfItems.add(item);
     }
 
-    public static Optional<ShelfItem> getShelfItemFromTag(TagKey<Item> tag) {
-        for (ShelfItem item : shelfItems) {
-            if (item.hasTag()) {
-                if (item.getTag().equals(tag)) {
-                    return Optional.of(item);
-                }
+    public static Optional<? extends ShelfItem> getShelfItemFromTag(TagKey<Item> tag) {
+        for (TagShelfItem item : shelfItems) {
+            if (item.getTag().equals(tag)) {
+                return Optional.of(item);
             }
         }
         return Optional.empty();
     }
 
-    public static Optional<ShelfItem> getShelfItem(ItemStack item) {
+    public static Optional<? extends ShelfItem> getShelfItem(ItemStack item) {
         if (item.isEmpty()) {
             return Optional.of(emptyShelfItem);
         }
@@ -117,7 +156,7 @@ public final class Shelved {
 
         while (iterator.hasNext()) {
             TagKey<Item> tag = iterator.next();
-            Optional<ShelfItem> shelfItem = getShelfItemFromTag(tag);
+            Optional<? extends ShelfItem> shelfItem = getShelfItemFromTag(tag);
 
             if (shelfItem.isPresent()) {
                 return shelfItem;
@@ -127,8 +166,8 @@ public final class Shelved {
         return Optional.empty();
     }
 
-    public static Collection<ShelfItem> getShelfItems() {
-        return (Collection<ShelfItem>) shelfItems.clone();
+    public static Collection<TagShelfItem> getShelfItems() {
+        return (Collection<TagShelfItem>) shelfItems.clone();
     }
 
 }

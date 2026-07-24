@@ -1,4 +1,4 @@
-package foo.pyxilss.customChiseledBookShelf;
+package foo.pyxilss.model;
 
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;

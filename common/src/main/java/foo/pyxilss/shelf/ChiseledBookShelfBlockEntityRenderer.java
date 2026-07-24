@@ -1,9 +1,11 @@
-package foo.pyxilss.customChiseledBookShelf;
+package foo.pyxilss.shelf;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import foo.pyxilss.ShelfItem;
 import foo.pyxilss.Shelved;
+import foo.pyxilss.model.StandaloneModelHelper;
+import foo.pyxilss.shelf.impl.LayeredShelfItem;
+import foo.pyxilss.shelf.impl.OverlayShelfItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -49,16 +51,21 @@ public class ChiseledBookShelfBlockEntityRenderer implements BlockEntityRenderer
 
         for (int i = 0; i < 6; i++) { //for each slot
             ItemStack item = blockEntity.getItem(i);
-            Optional<ShelfItem> optionalShelfItem = Shelved.getShelfItem(item);
-            ShelfItem shelfItem = optionalShelfItem.orElse(Shelved.unknownShelfItem);
+            Optional<? extends ShelfItem> optionalShelfItem = Shelved.getShelfItem(item);
+
+            ShelfItem shelfItem;
+            if (optionalShelfItem.isPresent()) { //cant do .orElse cuz of parameterized issues
+                shelfItem = optionalShelfItem.get();
+            } else {
+                shelfItem = Shelved.unknownShelfItem;
+            }
+
             if (optionalShelfItem.isEmpty()) {
-                LOGGER.warn("Item type: \"{}\" doesn't have any valid shelf tags.", BuiltInRegistries.ITEM.getKey(item.getItem()));
+                LOGGER.warn("Item type: \"{}\" has tag 'shelved:shelvable' doesn't have any valid shelf tags.", BuiltInRegistries.ITEM.getKey(item.getItem()));
                 continue;
             }
 
-
-            ResourceLocation modelLocation = shelfItem.getModelLocation(i);
-            BakedModel model = StandaloneModelHelper.get(modelLocation);
+            BakedModel model = shelfItem.getModel(i);
 
             //rendering the base model
             modelRenderer.renderModel(
@@ -71,12 +78,12 @@ public class ChiseledBookShelfBlockEntityRenderer implements BlockEntityRenderer
                     overlay
             );
 
-            if (shelfItem.hasOverlay()) {
+            if (shelfItem instanceof OverlayShelfItem overlayShelfItem) {
                 Vector3f tint = TintProvider.getTint(item);
-                ResourceLocation overlayLocation = shelfItem.getOverlayLocation(i);
-                BakedModel overlayModel = StandaloneModelHelper.get(overlayLocation);
+                BakedModel overlayModel = overlayShelfItem.getOverlayModel(i);
 
                 //moving the overlay slightly forward so glint wont cover the whole model
+                poseStack.pushPose();
                 poseStack.translate(0, 0, -0.0005f);
 
                 modelRenderer.renderModel(
@@ -89,7 +96,7 @@ public class ChiseledBookShelfBlockEntityRenderer implements BlockEntityRenderer
                         overlay
                 );
 
-                if (shelfItem.hasGlint()) {
+                if (overlayShelfItem.enchantGlint) {
                     modelRenderer.renderModel(
                             poseStack.last(),
                             multiBufferSource.getBuffer(RenderType.glint()),
@@ -100,8 +107,33 @@ public class ChiseledBookShelfBlockEntityRenderer implements BlockEntityRenderer
                             overlay
                     );
                 }
-                //moving it back so it doesnt affect other models
-                poseStack.translate(0, 0, 0.0005f);
+
+                poseStack.popPose();
+            }
+
+            if (shelfItem instanceof LayeredShelfItem layeredShelfItem) {
+                poseStack.pushPose();
+                poseStack.translate(0, 0, -0.0005f);
+
+                int layerId = 0;
+                for (BakedModel layerModel : layeredShelfItem.getLayerModels(i)) {
+                    Vector3f tint = TintProvider.getLayeredTint(item, layerId);
+                    //Vector3f tint = new Vector3f(1f);
+
+                    modelRenderer.renderModel(
+                            poseStack.last(),
+                            multiBufferSource.getBuffer(RenderType.cutout()),
+                            null,
+                            layerModel,
+                            tint.x, tint.y,tint.z,
+                            getLight(blockEntity.getLevel(), blockEntity.getBlockPos().offset(dir.getNormal())),
+                            overlay
+                    );
+
+                    layerId += 1;
+                }
+
+                poseStack.popPose();
             }
         }
 

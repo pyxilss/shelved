@@ -1,7 +1,9 @@
 package foo.pyxilss.util;
 
-import foo.pyxilss.ShelfItem;
 import foo.pyxilss.Shelved;
+import foo.pyxilss.shelf.ShelfItem;
+import foo.pyxilss.shelf.impl.LayeredShelfItem;
+import foo.pyxilss.shelf.impl.OverlayShelfItem;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -29,13 +31,22 @@ public class ResourceKeyProvider {
                     keys.add(modelLoc);
                 }
 
-                if (item.hasOverlay()) {
-                    ResourceLocation overlayLoc = item.getOverlayLocation(i);
+                if (item instanceof OverlayShelfItem overlayItem) {
+                    ResourceLocation overlayLoc = overlayItem.getOverlayLocation(i);
                     if (!keys.contains(overlayLoc)) {
                         keys.add(overlayLoc);
                     }
                 }
             }
+
+            if (item instanceof LayeredShelfItem layeredItem) {
+                keys.addAll(layeredItem.getLayerLocations());
+            }
+        }
+
+        for (int i = 0; i < 6; i++) {
+            keys.add(Shelved.emptyShelfItem.getModelLocation(i));
+            keys.add(Shelved.unknownShelfItem.getModelLocation(i));
         }
         return keys;
     }

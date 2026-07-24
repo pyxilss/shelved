@@ -29,6 +29,8 @@ public class ShelvedItemTags {
 
     public static final TagKey<Item> POTIONS = bind("potions");
 
+    public static final TagKey<Item> LANTERNS = bind("shelf/lanterns");
+
     private static TagKey<Item> bind(String path) {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Shelved.MOD_ID, path));
     }

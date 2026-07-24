@@ -1,7 +1,7 @@
 package foo.pyxilss.fabric.client;
 
-import foo.pyxilss.customChiseledBookShelf.ChiseledBookShelfBlockEntityRenderer;
-import foo.pyxilss.customChiseledBookShelf.StandaloneModelHelper;
+import foo.pyxilss.shelf.ChiseledBookShelfBlockEntityRenderer;
+import foo.pyxilss.model.StandaloneModelHelper;
 import foo.pyxilss.util.ResourceKeyProvider;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
